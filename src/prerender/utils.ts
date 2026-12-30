@@ -102,6 +102,20 @@ function getExtension(link: string): string {
   return (pathname.match(EXT_REGEX) || [])[0]?.toLowerCase() || "";
 }
 
+// Escapes of the reserved characters (`;/?:@&=+$,#`), which `decodeURI` keeps
+const RESERVED_ESCAPE_RE = /(%(?:2[346BCF]|3[ABDF]|40))/i;
+
+/**
+ * Encodes a route for the request, like `encodeURI(decodeURI(route))`, but keeps the
+ * escapes of reserved characters as they are instead of encoding their `%` again.
+ */
+export function encodeRoute(route: string): string {
+  return route
+    .split(RESERVED_ESCAPE_RE)
+    .map((part, i) => (i % 2 ? part : encodeURI(decodeURI(part))))
+    .join("");
+}
+
 export function getLinkParents(route: string): string[] {
   return [...(linkParents.get(route) ?? [])];
 }

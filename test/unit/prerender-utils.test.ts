@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  encodeRoute,
   extractLinks,
   formatPrerenderRoute,
   getLinkParents,
@@ -29,6 +30,14 @@ describe("prerender utils", () => {
       linkedFrom: getLinkParents("/missing"),
     } as PrerenderRoute;
     expect(formatPrerenderRoute(route)).toContain("Linked from /base/parent");
+  });
+
+  it("encodes a route without encoding the escapes of reserved characters again", () => {
+    expect(encodeRoute("/tags/c%23")).toBe("/tags/c%23");
+    expect(encodeRoute("/tags/c%2b%2B?q=a%26b")).toBe("/tags/c%2b%2B?q=a%26b");
+    expect(encodeRoute("/a%2Fb/caf%C3%A9 x")).toBe("/a%2Fb/caf%C3%A9%20x");
+    expect(encodeRoute("/café/100%25")).toBe("/caf%C3%A9/100%25");
+    expect(encodeRoute("/tags/c%2523")).toBe("/tags/c%2523");
   });
 
   it("stores parents by the decoded route", async () => {
